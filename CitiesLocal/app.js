@@ -10,6 +10,29 @@ var index = require('./routes/index');
 var users = require('./routes/users');
 
 var app = express();
+var https = require('https');
+
+app.get('/api/geocode', function (req, res) {
+  var key = process.env.GOOGLE_GEOCODING_API_KEY;
+  if (!key) return res.status(503).json({ error: 'Geocoding is not configured' });
+
+  var address = req.query.address;
+  if (typeof address !== 'string' || !address.trim() || address.length > 200) {
+    return res.status(400).json({ error: 'Invalid address' });
+  }
+
+  var url = 'https://maps.googleapis.com/maps/api/geocode/json?address=' +
+    encodeURIComponent(address) + '&key=' + encodeURIComponent(key);
+  var upstream = https.get(url, function (response) {
+    res.status(response.statusCode).type('json');
+    response.on('error', function () { res.destroy(); });
+    response.pipe(res);
+  });
+  upstream.setTimeout(5000, function () { upstream.destroy(); });
+  upstream.on('error', function () {
+    if (!res.headersSent) res.status(502).json({ error: 'Geocoding request failed' });
+  });
+});
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
