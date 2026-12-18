@@ -100,7 +100,7 @@ class Input extends React.Component{
 
 	checkCity(city){
 		var that = this
-		axios.get('https://maps.googleapis.com/maps/api/geocode/json?address='+ city +'&key=AIzaSyB81xDY0BEAdi4uv-izLsDS4rnjGb1UgYg').then(function (response) {
+		axios.get('/api/geocode?address=' + encodeURIComponent(city)).then(function (response) {
     		if(response.data.results[0].address_components[0].short_name == city){
     			console.log(response.data);
     			if(!that.started){
